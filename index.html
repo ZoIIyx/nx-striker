@@ -2,160 +2,292 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NX STRIKER</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NX STRIKER V2</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080b16;color:#edf2ff;font-family:Arial,sans-serif;padding:20px}
+body{margin:0;padding:18px;background:#080b16;color:#edf2ff;font-family:Arial}
 header{display:flex;justify-content:space-between;align-items:center}
 h1{font-size:27px;letter-spacing:3px;margin:8px 0}
-.blue{color:#54c8ff}
-.status{color:#6df5bc;font-size:11px;letter-spacing:2px}
-.panel{background:#11182a;border:1px solid #243654;border-radius:15px;padding:16px;margin-top:16px}
-h2{font-size:13px;letter-spacing:2px;color:#8ca9d5;margin:0 0 14px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.metric{background:#0a1020;padding:13px;border-radius:10px}
-.metric small{color:#91a4c7}
-.metric strong{display:block;font-size:23px;margin:8px 0}
-.track{height:6px;background:#26334c;border-radius:8px;overflow:hidden}
-.fill{height:100%;background:linear-gradient(90deg,#7257ff,#39cfff);width:50%}
-canvas{width:100%;display:block;background:#081b25;border-radius:10px}
-button{background:#182746;border:1px solid #3b6caa;color:white;padding:13px;border-radius:9px;font-weight:bold}
-button.primary{background:linear-gradient(90deg,#5146ce,#168ec7);border:0}
-.actions{display:flex;gap:9px;flex-wrap:wrap}
-.actions button{flex:1;min-width:100px}
-#decision{font-size:14px;line-height:1.6;color:#d5e3ff}
-.log{font-size:12px;color:#9bb1d4;line-height:1.8}
-footer{text-align:center;color:#61718f;font-size:10px;margin:22px}
+.blue{color:#50caff}
+small,.muted{color:#91a8d0}
+.status{color:#65f3bd;font-size:11px;letter-spacing:2px}
+.panel{background:#121a2d;border:1px solid #293b5c;border-radius:16px;padding:16px;margin-top:16px}
+h2{font-size:13px;letter-spacing:2px;color:#9ab1dc}
+canvas{width:100%;background:#071923;border-radius:10px;display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{background:#0a1020;padding:13px;border-radius:11px}
+.metric strong{display:block;font-size:24px;margin:9px 0}
+.track{height:6px;background:#28354d;border-radius:9px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,#7958ff,#43caff)}
+button{background:#1b2948;border:1px solid #3b6098;color:white;padding:13px 9px;border-radius:9px;font-weight:bold}
+button.primary{background:linear-gradient(100deg,#5846d5,#238fc7);border:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.actions button{flex:1;min-width:95px}
+#decision{font-size:14px;line-height:1.6}
+.log{font-size:12px;line-height:1.8;color:#9db4dc}
+input{accent-color:#55caff;width:100%}
+footer{text-align:center;color:#667796;font-size:10px;padding:20px}
 </style>
 </head>
 <body>
 <header>
- <div><h1><span class="blue">NX</span> STRIKER</h1><div class="status">● AI SYSTEM ONLINE</div></div>
- <div style="text-align:right;font-size:11px;color:#8ca9d5">TRAINING<br>SIMULATOR v1.0</div>
+<div><h1><span class="blue">NX</span> STRIKER</h1>
+<div class="status">● AI ENGINE ONLINE</div></div>
+<div style="text-align:right;font-size:11px;color:#9ab1dc">TRAINING<br>SIMULATOR V2.0</div>
 </header>
 
 <section class="panel">
- <h2>LIVE TRAINING FIELD</h2>
- <canvas id="field" width="700" height="340"></canvas>
- <div class="actions" style="margin-top:13px">
-  <button class="primary" onclick="startSim()">START SIMULATION</button>
-  <button onclick="resetSim()">RESET</button>
- </div>
+<h2>SIMULATED MATCH FIELD</h2>
+<canvas id="field" width="700" height="340"></canvas>
+<div class="actions" style="margin-top:12px">
+<button class="primary" onclick="start()">START MATCH</button>
+<button onclick="pause()">PAUSE</button>
+<button onclick="reset()">RESET</button>
+</div>
 </section>
 
 <section class="panel">
- <h2>AI PERFORMANCE</h2>
- <div class="grid">
-  <div class="metric"><small>AGGRESSION</small><strong id="agg">85%</strong><div class="track"><div class="fill" style="width:85%"></div></div></div>
-  <div class="metric"><small>BOOST EFFICIENCY</small><strong id="boost">72%</strong><div class="track"><div class="fill" id="boostbar" style="width:72%"></div></div></div>
-  <div class="metric"><small>RECOVERY READINESS</small><strong id="recovery">91%</strong><div class="track"><div class="fill" style="width:91%"></div></div></div>
-  <div class="metric"><small>SHOT OPPORTUNITY</small><strong id="shot">--</strong><div class="track"><div class="fill" id="shotbar" style="width:20%"></div></div></div>
- </div>
+<h2>MATCH STATISTICS</h2>
+<div class="grid">
+<div class="metric"><small>GOALS</small><strong id="goals">0</strong></div>
+<div class="metric"><small>SAVES</small><strong id="saves">0</strong></div>
+<div class="metric"><small>SHOTS</small><strong id="shots">0</strong></div>
+<div class="metric"><small>ACCURACY</small><strong id="accuracy">0%</strong></div>
+</div>
 </section>
 
 <section class="panel">
- <h2>TACTICAL AI DECISION</h2>
- <div id="decision">Awaiting simulation data. Start a session to activate tactical analysis.</div>
+<h2>AI PERFORMANCE</h2>
+<div class="grid">
+<div class="metric"><small>AGGRESSION</small><strong id="agg">85%</strong><div class="track"><div class="fill" id="aggbar" style="width:85%"></div></div></div>
+<div class="metric"><small>BOOST</small><strong id="boost">100%</strong><div class="track"><div class="fill" id="boostbar" style="width:100%"></div></div></div>
+<div class="metric"><small>RECOVERY</small><strong id="recovery">100%</strong><div class="track"><div class="fill" id="recoverybar" style="width:100%"></div></div></div>
+<div class="metric"><small>AERIAL READINESS</small><strong id="aerial">0%</strong><div class="track"><div class="fill" id="aerialbar" style="width:0%"></div></div></div>
+</div>
 </section>
 
 <section class="panel">
- <h2>TRAINING CONFIGURATION</h2>
- <label for="aggression">Aggression level</label>
- <input id="aggression" type="range" min="20" max="100" value="85" style="width:100%">
- <div class="actions" style="margin-top:12px">
-  <button onclick="scenario('attack')">ATTACK DRILL</button>
-  <button onclick="scenario('defend')">DEFENSE DRILL</button>
-  <button onclick="scenario('aerial')">AERIAL DRILL</button>
- </div>
+<h2>TACTICAL TRAINING</h2>
+<div class="actions">
+<button onclick="setMode('attack')">ATTACK</button>
+<button onclick="setMode('defense')">DEFENSE</button>
+<button onclick="setMode('aerial')">AERIAL</button>
+</div>
+<p id="decision">AI awaiting match data.</p>
+<label class="muted">Aggression setting</label>
+<input id="aggression" type="range" min="20" max="100" value="85">
 </section>
 
 <section class="panel">
- <h2>SYSTEM ACTIVITY</h2>
- <div class="log" id="log">[NX] System initialized.<br>[NX] Training engine standing by.</div>
+<h2>AI ACTIVITY LOG</h2>
+<div class="log" id="log">[NX] V2.0 initialized.<br>[NX] Physics engine ready.</div>
 </section>
-<footer>NX STRIKER // INDEPENDENT TRAINING SIMULATOR</footer>
+<footer>NX STRIKER // ADVANCED TRAINING SYSTEM</footer>
 
 <script>
-const c=document.getElementById('field'),ctx=c.getContext('2d');
-let ball={x:350,y:170,vx:3,vy:-2};
-let car={x:130,y:260};
-let running=false,mode='attack',boost=72,frames=0;
-function draw(){
- ctx.clearRect(0,0,700,340);
- ctx.strokeStyle='#28546a';ctx.lineWidth=3;
- ctx.strokeRect(8,8,684,324);
- ctx.beginPath();ctx.moveTo(350,8);ctx.lineTo(350,332);ctx.stroke();
- ctx.beginPath();ctx.arc(350,170,65,0,Math.PI*2);ctx.stroke();
- ctx.strokeRect(8,110,35,120);ctx.strokeRect(657,110,35,120);
- // predicted ball path
- ctx.setLineDash([7,8]);ctx.strokeStyle='#7c65ff';
- ctx.beginPath();ctx.moveTo(ball.x,ball.y);
- ctx.lineTo(ball.x+ball.vx*18,ball.y+ball.vy*18);ctx.stroke();
- ctx.setLineDash([]);
- // car
- ctx.fillStyle='#38caff';ctx.shadowBlur=18;ctx.shadowColor='#38caff';
- ctx.fillRect(car.x-24,car.y-12,48,24);ctx.shadowBlur=0;
- // ball
- ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(ball.x,ball.y,10,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#a9c6ff';ctx.font='12px Arial';
- ctx.fillText('NX TRAINING FIELD',18,27);
- ctx.fillText('BALL',ball.x+14,ball.y-12);
+const canvas=document.getElementById('field');
+const ctx=canvas.getContext('2d');
+const W=700,H=340;
+let running=false,last=0,raf=0;
+let mode='attack',boost=100,goals=0,saves=0,shots=0;
+let ball,player,enemy,gravity=0.12;
+let aerialValue=0,recovery=100;
+let shotCooldown=0;
+
+function fresh(){
+ ball={x:350,y:160,vx:3,vy:-2,r:10};
+ player={x:120,y:270,vx:0,vy:0};
+ enemy={x:580,y:270,vx:0,vy:0};
 }
-function update(){
- if(!running)return;
- frames++;
- ball.x+=ball.vx;ball.y+=ball.vy;
- if(ball.y<20||ball.y>320)ball.vy*=-1;
- if(ball.x<20||ball.x>680)ball.vx*=-1;
- let targetX=ball.x-45,targetY=ball.y+35;
- car.x+=(targetX-car.x)*.025;
- car.y+=(targetY-car.y)*.025;
- boost=Math.max(15,Math.min(100,boost+(Math.random()-.53)*1.2));
- let shot=Math.max(5,Math.min(99,Math.round(100-Math.abs(660-ball.x)*.17-Math.abs(170-ball.y)*.12)));
- document.getElementById('boost').textContent=Math.round(boost)+'%';
- document.getElementById('boostbar').style.width=boost+'%';
- document.getElementById('shot').textContent=shot+'%';
- document.getElementById('shotbar').style.width=shot+'%';
- if(frames%35===0)analyze(shot);
- draw();
- requestAnimationFrame(update);
+fresh();
+
+function log(s){
+ const el=document.getElementById('log');
+ el.innerHTML='[NX] '+s+'<br>'+el.innerHTML;
 }
-function startSim(){
+function setMode(m){
+ mode=m;
+ if(m==='attack')log('Aggressive attack drill selected.');
+ if(m==='defense')log('Defensive positioning drill selected.');
+ if(m==='aerial')log('Aerial interception drill selected.');
+ analyze();
+}
+function start(){
  if(running)return;
- running=true;log('Simulation started. AI tracking ball movement.');
- update();
+ running=true;
+ last=0;
+ log('Match simulation started.');
+ raf=requestAnimationFrame(loop);
 }
-function resetSim(){
- running=false;ball={x:350,y:170,vx:3,vy:-2};car={x:130,y:260};
- boost=72;frames=0;draw();
- document.getElementById('decision').textContent='Simulation reset. Awaiting new training session.';
- log('Training field reset.');
+function pause(){
+ running=false;
+ cancelAnimationFrame(raf);
+ log('Simulation paused.');
 }
-function scenario(s){
- mode=s;
- if(s==='attack'){ball={x:530,y:150,vx:3,vy:1};log('Attack drill loaded.');}
- if(s==='defend'){ball={x:100,y:160,vx:-3,vy:1};log('Defense drill loaded.');}
- if(s==='aerial'){ball={x:350,y:75,vx:3,vy:2};log('Aerial drill loaded.');}
- if(!running)draw();
- analyze(50);
+function reset(){
+ pause();
+ goals=0;saves=0;shots=0;boost=100;recovery=100;
+ aerialValue=0;shotCooldown=0;
+ fresh();updateStats();draw();
+ document.getElementById('decision').textContent='Training reset. Select a drill to begin.';
+ log('Match statistics reset.');
 }
-function analyze(shot){
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+function loop(t){
+ if(!running)return;
+ let dt=Math.min((t-last||16)/16.67,2);
+ last=t;
+ physics(dt);
+ draw();
+ updateStats();
+ raf=requestAnimationFrame(loop);
+}
+
+function physics(dt){
+ const aggression=Number(document.getElementById('aggression').value)/100;
+ const target=mode==='defense'?ball.x+65:ball.x-40;
+ const targetY=ball.y+35;
+
+ // AI car movement and recovery
+ let dx=target-player.x,dy=targetY-player.y;
+ player.vx+=(clamp(dx*.012,-1.5,1.5))*dt;
+ player.vy+=(clamp(dy*.012,-1.3,1.3))*dt;
+ player.vx*=Math.pow(.96,dt);
+ player.vy*=Math.pow(.96,dt);
+ player.x=clamp(player.x+player.vx*dt,35,665);
+ player.y=clamp(player.y+player.vy*dt,35,305);
+
+ // Simulated opponent tracking
+ let ex=ball.x+45-enemy.x,ey=ball.y+30-enemy.y;
+ enemy.vx+=(clamp(ex*.009,-1,1))*dt;
+ enemy.vy+=(clamp(ey*.009,-1,1))*dt;
+ enemy.vx*=Math.pow(.97,dt);
+ enemy.vy*=Math.pow(.97,dt);
+ enemy.x=clamp(enemy.x+enemy.vx*dt,35,665);
+ enemy.y=clamp(enemy.y+enemy.vy*dt,35,305);
+
+ // Ball gravity, movement and arena rebounds
+ ball.vy+=gravity*dt;
+ ball.x+=ball.vx*dt;
+ ball.y+=ball.vy*dt;
+ ball.vx*=Math.pow(.999,dt);
+ if(ball.y>H-20){ball.y=H-20;ball.vy=-Math.abs(ball.vy)*.78;}
+ if(ball.y<20){ball.y=20;ball.vy=Math.abs(ball.vy)*.78;}
+ if(ball.x<20){ball.x=20;ball.vx=Math.abs(ball.vx)*.8;}
+ if(ball.x>W-20){ball.x=W-20;ball.vx=-Math.abs(ball.vx)*.8;}
+
+ // Car-ball interactions
+ let distance=Math.hypot(ball.x-player.x,ball.y-player.y);
+ if(distance<29){
+  let angle=Math.atan2(ball.y-player.y,ball.x-player.x);
+  ball.vx+=Math.cos(angle)*(2+aggression*2);
+  ball.vy+=Math.sin(angle)*2-0.5;
+  if(shotCooldown<=0){
+   shots++;
+   shotCooldown=45;
+   log('Player contact detected. Shot opportunity calculated.');
+  }
+ }
+ let enemyDistance=Math.hypot(ball.x-enemy.x,ball.y-enemy.y);
+ if(enemyDistance<26){
+  ball.vx+=(ball.x-enemy.x)*.08;
+  ball.vy+=(ball.y-enemy.y)*.06;
+ }
+
+ // Goal zones
+ if(ball.x>665&&ball.y>115&&ball.y<225){
+  goals++;log('SIMULATED GOAL scored!');
+  ball.x=350;ball.y=160;ball.vx=-3;ball.vy=-1;
+ }
+ if(ball.x<35&&ball.y>115&&ball.y<225){
+  saves++;log('SIMULATED SAVE recorded.');
+  ball.x=350;ball.y=160;ball.vx=3;ball.vy=-1;
+ }
+
+ // Boost and aerial estimates
+ if(distance>70&&boost>0&&aggression>.65){
+  boost-=.13*dt;
+ }else{
+  boost+=.045*dt;
+ }
+ boost=clamp(boost,0,100);
+ aerialValue=clamp(Math.round((ball.y<125?85:25)+Math.abs(ball.vy)*5),0,100);
+ recovery=clamp(Math.round(100-Math.hypot(player.vx,player.vy)*9),20,100);
+ shotCooldown-=dt;
+ analyze();
+}
+
+function analyze(){
  let msg='';
- if(mode==='attack')msg='ATTACK: Close the distance, conserve boost, and prepare a controlled shot toward goal.';
- if(mode==='defend')msg='DEFENSE: Prioritize goal-side positioning, track the opponent approach, and prepare a counterattack.';
- if(mode==='aerial')msg='AERIAL: Predict the ball landing point and prepare an aerial interception. Avoid wasting boost.';
- if(shot>75)msg+=' Strong simulated shot opportunity detected.';
+ if(mode==='attack')msg='ATTACK: Close distance, challenge the ball, and seek a controlled shot.';
+ if(mode==='defense')msg='DEFENSE: Maintain goal-side positioning. Track the ball and prepare a counterattack.';
+ if(mode==='aerial')msg='AERIAL: Estimate the ball intercept point and prepare an aerial approach.';
+ if(ball.y<115)msg+=' Elevated ball detected. Aerial opportunity available.';
+ if(boost<25)msg+=' Boost is low. Prioritize efficient movement.';
  document.getElementById('decision').textContent=msg;
 }
-function log(message){
- let el=document.getElementById('log');
- el.innerHTML='[NX] '+message+'<br>'+el.innerHTML;
+
+function updateStats(){
+ document.getElementById('goals').textContent=goals;
+ document.getElementById('saves').textContent=saves;
+ document.getElementById('shots').textContent=shots;
+ document.getElementById('accuracy').textContent=shots?Math.round(goals/shots*100)+'%':'0%';
+ document.getElementById('boost').textContent=Math.round(boost)+'%';
+ document.getElementById('boostbar').style.width=boost+'%';
+ document.getElementById('recovery').textContent=Math.round(recovery)+'%';
+ document.getElementById('recoverybar').style.width=recovery+'%';
+ document.getElementById('aerial').textContent=Math.round(aerialValue)+'%';
+ document.getElementById('aerialbar').style.width=aerialValue+'%';
+ let a=document.getElementById('aggression').value;
+ document.getElementById('agg').textContent=a+'%';
+ document.getElementById('aggbar').style.width=a+'%';
 }
-document.getElementById('aggression').addEventListener('input',e=>{
- document.getElementById('agg').textContent=e.target.value+'%';
-});
-draw();
+
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ ctx.strokeStyle='#28566b';ctx.lineWidth=3;
+ ctx.strokeRect(8,8,W-16,H-16);
+ ctx.beginPath();ctx.moveTo(350,8);ctx.lineTo(350,H-8);
+ ctx.arc(350,170,60,0,Math.PI*2);ctx.stroke();
+ ctx.strokeRect(8,110,35,120);
+ ctx.strokeRect(W-43,110,35,120);
+
+ // Goal opening
+ ctx.strokeStyle='#4bcfff';
+ ctx.strokeRect(8,110,35,120);
+ ctx.strokeRect(W-43,110,35,120);
+
+ // Ball prediction
+ ctx.setLineDash([7,7]);ctx.strokeStyle='#806cff';
+ ctx.beginPath();ctx.moveTo(ball.x,ball.y);
+ let px=ball.x,py=ball.y,pvy=ball.vy;
+ for(let i=0;i<24;i++){
+  px+=ball.vx*2;py+=pvy*2;pvy+=gravity*2;
+  if(py<15||py>325)pvy*=-.8;
+  if(i===0)ctx.moveTo(ball.x,ball.y);
+  ctx.lineTo(px,py);
+ }
+ ctx.stroke();ctx.setLineDash([]);
+
+ // Player
+ ctx.fillStyle='#43caff';ctx.shadowColor='#43caff';ctx.shadowBlur=15;
+ ctx.fillRect(player.x-23,player.y-11,46,22);
+ ctx.shadowBlur=0;
+ // Opponent
+ ctx.fillStyle='#ff668f';ctx.shadowColor='#ff668f';ctx.shadowBlur=12;
+ ctx.fillRect(enemy.x-23,enemy.y-11,46,22);
+ ctx.shadowBlur=0;
+ // Ball
+ ctx.fillStyle='white';ctx.beginPath();
+ ctx.arc(ball.x,ball.y,ball.r,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#9cb8d9';ctx.font='12px Arial';
+ ctx.fillText('NX',player.x-10,player.y+29);
+ ctx.fillText('OPPONENT',enemy.x-35,enemy.y+29);
+}
+document.getElementById('aggression').addEventListener('input',updateStats);
+updateStats();draw();
 </script>
 </body>
 </html>
